@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Core Path - Lộ trình Khoa học Máy tính & Solo Dev</title>
+    <style>
+        :root {
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --text-color: #e0e0e0;
+            --accent-color: #00ff88;
+            --locked-color: #ff4444; /* Màu đỏ cho trạng thái khóa */
+            --secondary-text: #a0a0a0;
+            --border-color: #333;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Navigation */
+        .sidebar {
+            width: 300px;
+            background-color: var(--card-bg);
+            border-right: 1px solid var(--border-color);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--accent-color);
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-align: center;
+        }
+
+        .divider {
+            height: 1px;
+            background-color: var(--border-color);
+            margin: 15px 0;
+        }
+
+        .section-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            color: var(--secondary-text);
+            margin-bottom: 10px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .nav-item {
+            padding: 12px 15px;
+            cursor: pointer;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            transition: all 0.3s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9rem;
+        }
+
+        .nav-item:hover {
+            background-color: #333;
+        }
+
+        .nav-item.active {
+            background-color: rgba(0, 255, 136, 0.1);
+            border-left: 3px solid var(--accent-color);
+            color: var(--accent-color);
+        }
+
+        /* Locked State Styles */
+        .nav-item.locked {
+            opacity: 0.5;
+            cursor: not-allowed;
+            filter: grayscale(100%);
+        }
+
+        .nav-item.locked:hover {
+            background-color: transparent;
+        }
+
+        .lock-icon {
+            font-size: 12px;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 340px;
+            flex: 1;
+            padding: 40px;
+        }
+
+        .header-section {
+            margin-bottom: 40px;
+            background: linear-gradient(45deg, #1e1e1e, #252525);
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+        }
+
+        .total-progress-container {
+            background-color: #333;
+            height: 12px;
+            border-radius: 6px;
+            margin-top: 15px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .total-progress-bar {
+            height: 100%;
+            background-color: var(--accent-color);
+            width: 0%;
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .stage-title {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            color: var(--accent-color);
+        }
+
+        .stage-desc {
+            color: var(--secondary-text);
+            margin-bottom: 30px;
+            line-height: 1.6;
+            font-size: 1.1rem;
+        }
+
+        /* Tasks List */
+        .task-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .task-item {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            margin-bottom: 15px;
+            padding: 20px;
+            border-radius: 10px;
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            transition: transform 0.2s;
+        }
+
+        .task-item:hover {
+            border-color: var(--accent-color);
+            transform: translateX(5px);
+        }
+
+        .checkbox {
+            appearance: none;
+            min-width: 24px;
+            height: 24px;
+            border: 2px solid var(--accent-color);
+            border-radius: 6px;
+            cursor: pointer;
+            position: relative;
+            margin-top: 3px;
+            transition: background 0.2s;
+        }
+
+        .checkbox:checked {
+            background-color: var(--accent-color);
+        }
+
+        .checkbox:checked::after {
+            content: '✔';
+            position: absolute;
+            color: #000;
+            font-size: 16px;
+            left: 4px;
+            top: -1px;
+            font-weight: bold;
+        }
+
+        .task-content {
+            flex: 1;
+        }
+
+        .task-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin: 0 0 5px 0;
+        }
+
+        .task-desc {
+            font-size: 0.9rem;
+            color: var(--secondary-text);
+            margin: 0 0 10px 0;
+        }
+
+        .resource-link {
+            font-size: 0.8rem;
+            color: var(--accent-color);
+            text-decoration: none;
+            border: 1px solid var(--accent-color);
+            padding: 4px 12px;
+            border-radius: 20px;
+            display: inline-block;
+            transition: all 0.2s;
+        }
+
+        .resource-link:hover {
+            background-color: var(--accent-color);
+            color: #000;
+        }
+
+        .completed-text {
+            text-decoration: line-through;
+            color: #555;
+        }
+        
+        /* Modal Alert */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 10px;
+            border: 1px solid var(--locked-color);
+            text-align: center;
+            max-width: 400px;
+        }
+        .modal h3 { color: var(--locked-color); margin-top: 0; }
+        .modal button {
+            margin-top: 20px;
+            padding: 10px 20px;
+            background: var(--text-color);
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar { width: 60px; padding: 10px; }
+            .logo { font-size: 0.6rem; }
+            .nav-text, .section-label, .divider { display: none; }
+            .main-content { margin-left: 60px; padding: 15px; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="sidebar" id="sidebar">
+        <div class="logo">CORE PATH</div>
+        </nav>
+
+    <main class="main-content">
+        <div class="header-section">
+            <h1>Tiến độ Core CS</h1>
+            <p>Hoàn thành 100% Core CS để mở khóa "Solo Dev" & "Game Dev".</p>
+            <div class="total-progress-container">
+                <div class="total-progress-bar" id="totalProgressBar"></div>
+            </div>
+            <p style="text-align: right; margin-top: 5px; color: var(--accent-color); font-weight: bold;" id="progressPercent">0%</p>
+        </div>
+
+        <div id="content-area">
+            </div>
+    </main>
+
+    <div id="lockModal" class="modal">
+        <div class="modal-content">
+            <h3>⛔ KHU VỰC BỊ KHÓA</h3>
+            <p>Bạn chưa đủ trình độ để vào đây.</p>
+            <p>Hãy hoàn thành 100% <strong>5 Giai đoạn Core CS</strong> để mở khóa kỹ năng nâng cao.</p>
+            <button onclick="document.getElementById('lockModal').style.display='none'">Tôi sẽ quay lại học</button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. DỮ LIỆU LỘ TRÌNH (DATA) ---
+        
+        // Nhóm 1: Core Computer Science (BẮT BUỘC)
+        const coreStages = [
+            {
+                id: 1,
+                title: "GĐ 1: Tư duy & DSA",
+                description: "Rèn luyện não bộ để tư duy như máy tính.", // Đã sửa thành description
+                tasks: [
+                    { id: "1-1", title: "TOP: JavaScript Basics & Logic", desc: "Hoàn thành phần JS cơ bản, hiểu loop, function, scope.", link: "https://www.theodinproject.com" },
+                    { id: "1-2", title: "DSA: Data Structures", desc: "Tự code: Linked List, Stack, Queue, BST bằng JS thuần.", link: "https://www.geeksforgeeks.org/data-structures/" },
+                    { id: "1-3", title: "DSA: Algorithms", desc: "Tự code: Merge Sort, Quick Sort, Binary Search, BFS/DFS.", link: "https://visualgo.net/en" },
+                    { id: "1-4", title: "Project: Knights Travails", desc: "Áp dụng Graph & BFS tìm đường đi quân Mã.", link: "#" }
+                ]
+            },
+            {
+                id: 2,
+                title: "GĐ 2: Design Patterns",
+                description: "Viết code sạch, dễ bảo trì, tổ chức khoa học.", // Đã sửa
+                tasks: [
+                    { id: "2-1", title: "TOP: OOP Principles", desc: "Hiểu Class, Object, Inheritance, Polymorphism.", link: "#" },
+                    { id: "2-2", title: "MVC Architecture", desc: "Tách biệt Logic (Model) và Giao diện (View).", link: "#" },
+                    { id: "2-3", title: "Project: Battleship (Refactor)", desc: "Code game tàu chiến áp dụng MVC và Module Pattern.", link: "#" },
+                    { id: "2-4", title: "SOLID Principles", desc: "5 nguyên tắc vàng trong thiết kế phần mềm.", link: "#" }
+                ]
+            },
+            {
+                id: 3,
+                title: "GĐ 3: Network & System",
+                description: "Hiểu cách Internet và Hệ thống vận hành.", // Đã sửa
+                tasks: [
+                    { id: "3-1", title: "JS Runtime & Event Loop", desc: "Hiểu sâu Call Stack, Web APIs, Async/Await.", link: "#" },
+                    { id: "3-2", title: "HTTP & Protocols", desc: "TCP/IP, HTTP Methods, Status Codes, Packets.", link: "#" },
+                    { id: "3-3", title: "Project: NodeJS Server (No Express)", desc: "Tự viết Web Server bằng module 'http' hoặc 'net'.", link: "#" },
+                    { id: "3-4", title: "Linux Command Line", desc: "Sử dụng thành thạo Terminal cơ bản.", link: "#" }
+                ]
+            },
+            {
+                id: 4,
+                title: "GĐ 4: Low Level (C/OS)",
+                description: "Quản lý bộ nhớ và hiểu phần cứng.", // Đã sửa
+                tasks: [
+                    { id: "4-1", title: "CS50x: C Language", desc: "Học C, Pointers (Con trỏ), Memory Allocation.", link: "https://cs50.harvard.edu/x/" },
+                    { id: "4-2", title: "Memory Management", desc: "Hiểu Stack vs Heap, malloc/free, Memory Leaks.", link: "#" },
+                    { id: "4-3", title: "Project: Custom Vector/Map", desc: "Tự viết lại Vector (Dynamic Array) bằng C.", link: "#" },
+                    { id: "4-4", title: "Binary Data & Bitwise", desc: "Thao tác trên bit, xử lý file ảnh/binary.", link: "#" }
+                ]
+            },
+            {
+                id: 5,
+                title: "GĐ 5: Mastery (Computer)",
+                description: "Hiểu máy tính từ con số 0.", // Đã sửa
+                tasks: [
+                    { id: "5-1", title: "Nand2Tetris: Hardware", desc: "Xây dựng Logic Gates, Chips, ALU, RAM.", link: "https://www.nand2tetris.org/" },
+                    { id: "5-2", title: "Nand2Tetris: Architecture", desc: "Xây dựng CPU và Máy tính ảo (Hack Computer).", link: "#" },
+                    { id: "5-3", title: "Assembler & Compiler", desc: "Hiểu cách code biến thành mã máy.", link: "#" }
+                ]
+            }
+        ];
+        
+        // Nhóm 2: Specialization (MỞ KHÓA SAU KHI XONG CORE)
+        const advancedStages = [
+            {
+                id: 6,
+                title: "Fullstack Solo Dev",
+                description: "Trở thành 'One Man Army' có thể tự build sản phẩm SaaS hoàn chỉnh.",
+                locked: true, 
+                tasks: [
+                    { id: "6-1", title: "TOP: React & Advanced FE", desc: "Hoàn thành React, State Management (Redux/Zustand), Tailwind.", link: "https://www.theodinproject.com/paths/full-stack-javascript/courses/react" },
+                    { id: "6-2", title: "Backend: SQL Deep Dive", desc: "Hiểu sâu về Indexing, Performance (Use The Index, Luke).", link: "https://use-the-index-luke.com/" },
+                    { id: "6-3", title: "DevOps: Self-hosting (DigitalOcean)", desc: "Hướng dẫn setup Linux, Nginx, Docker trên VPS.", link: "https://www.digitalocean.com/community/tutorials/how-to-install-nginx-on-ubuntu-20-04" },
+                    { id: "6-4", title: "Security: OWASP Top 10", desc: "Các lỗ hổng bảo mật web phổ biến và cách phòng chống.", link: "https://owasp.org/www-project-top-ten/" },
+                    { id: "6-5", title: "Payment: Stripe Documentation", desc: "Đọc tài liệu tích hợp thanh toán (Kỹ năng quan trọng).", link: "https://stripe.com/docs/development" },
+                    { id: "6-6", title: "Capstone: Build a SaaS", desc: "Hướng dẫn tư duy build sản phẩm từ A-Z (Micro-SaaS).", link: "https://www.youtube.com/watch?v=kYID51HL0LY" } // Video ví dụ về tư duy SaaS
+                ]
+            },
+            {
+                id: 7,
+                title: "Game Dev from Scratch",
+                description: "Làm game bằng code thuần, không dùng Engine (Unity/Godot).",
+                locked: true,
+                tasks: [
+                    { id: "7-1", title: "Canvas API (MDN)", desc: "Tài liệu chuẩn nhất để vẽ 2D trên web không cần thư viện.", link: "https://developer.mozilla.org/en-US/docs/Web/API/Canvas_API/Tutorial" },
+                    { id: "7-2", title: "C++ & Raylib", desc: "Thư viện C++ đơn giản nhất để bắt đầu làm game (Thay vì SDL2 phức tạp).", link: "https://www.raylib.com/examples.html" },
+                    { id: "7-3", title: "Game Math (Vector/Matrix)", desc: "Học toán cho game developer (Cực hay).", link: "https://www.youtube.com/playlist?list=PLW3Zl3wyJwWOpdhYedlD-yCB7WQoHf-My" },
+                    { id: "7-4", title: "Game Physics (Gaffer on Games)", desc: "Blog huyền thoại về vật lý và mạng trong game.", link: "https://gafferongames.com/post/integration_basics/" },
+                    { id: "7-5", title: "LearnOpenGL (The Bible)", desc: "Trang web dạy đồ họa 3D từ gốc tốt nhất thế giới.", link: "https://learnopengl.com/" },
+                    { id: "7-6", title: "Architecture: Game Programming Patterns", desc: "Sách miễn phí dạy cách tổ chức code game (Game Loop, ECS).", link: "https://gameprogrammingpatterns.com/contents.html" }
+                ]
+            }
+        ];
+        // --- 2. LOGIC ỨNG DỤNG ---
+
+        let progressData = JSON.parse(localStorage.getItem('corePathProgressV2')) || {};
+        let currentStageId = 1;
+        let isCoreCompleted = false;
+
+        const sidebar = document.getElementById('sidebar');
+        const contentArea = document.getElementById('content-area');
+        const totalProgressBar = document.getElementById('totalProgressBar');
+        const progressPercentText = document.getElementById('progressPercent');
+        const lockModal = document.getElementById('lockModal');
+
+        function saveProgress() {
+            localStorage.setItem('corePathProgressV2', JSON.stringify(progressData));
+            checkCoreCompletion();
+            updateUI();
+        }
+
+        // Kiểm tra xem đã xong hết Core chưa
+        function checkCoreCompletion() {
+            let totalCoreTasks = 0;
+            let completedCoreTasks = 0;
+
+            coreStages.forEach(stage => {
+                stage.tasks.forEach(task => {
+                    totalCoreTasks++;
+                    if (progressData[task.id]) completedCoreTasks++;
+                });
+            });
+
+            isCoreCompleted = (totalCoreTasks > 0 && totalCoreTasks === completedCoreTasks);
+            
+            // Cập nhật trạng thái khóa cho advancedStages
+            advancedStages.forEach(stage => {
+                stage.locked = !isCoreCompleted;
+            });
+        }
+
+        function updateUI() {
+            renderSidebar();
+            // Nếu đang ở stage bị khóa mà bị lock lại thì quay về stage 1
+            const currentStageObj = [...coreStages, ...advancedStages].find(s => s.id === currentStageId);
+            if (currentStageObj && currentStageObj.locked) {
+                currentStageId = 1;
+                renderContent(coreStages[0]);
+            } else {
+                // Re-render content hiện tại để update checkbox
+                if (currentStageObj) renderContent(currentStageObj);
+            }
+            updateProgressBar();
+        }
+
+        function updateProgressBar() {
+            // Chỉ tính thanh tiến độ của Core Stages
+            let total = 0; 
+            let done = 0;
+            coreStages.forEach(s => s.tasks.forEach(t => {
+                total++;
+                if (progressData[t.id]) done++;
+            }));
+            
+            const percent = total === 0 ? 0 : Math.round((done / total) * 100);
+            totalProgressBar.style.width = `${percent}%`;
+            progressPercentText.innerText = `Core CS: ${percent}%`;
+            
+            if (percent === 100) {
+                totalProgressBar.style.backgroundColor = "#00ff88"; // Xanh hoàn thành
+            }
+        }
+
+        function renderSidebar() {
+            sidebar.innerHTML = '<div class="logo">CORE PATH</div>';
+
+            // Render Core Section
+            const coreLabel = document.createElement('div');
+            coreLabel.className = 'section-label';
+            coreLabel.innerText = 'CORE FOUNDATION';
+            sidebar.appendChild(coreLabel);
+
+            coreStages.forEach(stage => createNavItem(stage));
+
+            sidebar.appendChild(document.createElement('div')).className = 'divider';
+
+            // Render Advanced Section
+            const advLabel = document.createElement('div');
+            advLabel.className = 'section-label';
+            advLabel.innerText = 'SPECIALIZATION (LOCKED)';
+            if (isCoreCompleted) advLabel.innerText = 'SPECIALIZATION (UNLOCKED)';
+            if (isCoreCompleted) advLabel.style.color = 'var(--accent-color)';
+            sidebar.appendChild(advLabel);
+
+            advancedStages.forEach(stage => createNavItem(stage));
+        }
+
+        function createNavItem(stage) {
+            const navItem = document.createElement('div');
+            navItem.className = `nav-item ${stage.id === currentStageId ? 'active' : ''} ${stage.locked ? 'locked' : ''}`;
+            
+            const lockIcon = stage.locked ? '🔒' : (stage.id > 5 ? '🔓' : ''); // Icon khóa mở
+            const percent = calculateStageProgress(stage);
+
+            navItem.innerHTML = `
+                <span class="nav-text">${stage.title}</span>
+                <span>${stage.locked ? lockIcon : percent + '%'}</span>
+            `;
+
+            navItem.onclick = () => {
+                if (stage.locked) {
+                    lockModal.style.display = 'flex';
+                } else {
+                    currentStageId = stage.id;
+                    updateUI();
+                }
+            };
+            sidebar.appendChild(navItem);
+        }
+
+        function calculateStageProgress(stage) {
+            let count = 0;
+            stage.tasks.forEach(task => { if (progressData[task.id]) count++; });
+            return Math.round((count / stage.tasks.length) * 100);
+        }
+
+        function renderContent(stage) {
+            contentArea.innerHTML = `
+                <div class="header-section" style="background: ${stage.id > 5 ? 'linear-gradient(45deg, #2c1a1a, #3a2222)' : ''}">
+                    <h2 class="stage-title">${stage.title}</h2>
+                    <p class="stage-desc">${stage.description}</p>
+                </div>
+                <ul class="task-list">
+                    ${stage.tasks.map(task => `
+                        <li class="task-item">
+                            <input type="checkbox" class="checkbox" 
+                                id="${task.id}" 
+                                ${progressData[task.id] ? 'checked' : ''}
+                                onchange="toggleTask('${task.id}')"
+                            >
+                            <div class="task-content">
+                                <h3 class="task-title ${progressData[task.id] ? 'completed-text' : ''}">${task.title}</h3>
+                                <p class="task-desc">${task.desc}</p>
+                                <a href="${task.link}" target="_blank" class="resource-link">Source / Link</a>
+                            </div>
+                        </li>
+                    `).join('')}
+                </ul>
+            `;
+        }
+
+        window.toggleTask = function(taskId) {
+            progressData[taskId] = !progressData[taskId];
+            saveProgress(); // Sẽ tự gọi checkCoreCompletion và updateUI
+        };
+
+        // Click outside to close modal
+        window.onclick = function(event) {
+            if (event.target == lockModal) {
+                lockModal.style.display = "none";
+            }
+        }
+
+        // Init
+        checkCoreCompletion();
+        updateUI();
+        renderContent(coreStages[0]);
+
+    </script>
+</body>
+</html>
